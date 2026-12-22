@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- The ESP32 serves a local HTTP API on the trusted classroom/home LAN. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

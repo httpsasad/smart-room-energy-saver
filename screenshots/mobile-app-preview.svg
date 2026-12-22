@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" role="img" aria-labelledby="title desc">
+<title id="title">Smart Room mobile app preview</title>
+<desc id="desc">Phone control app showing light and fan controls, occupancy, brightness and temperature.</desc>
+<defs><style>
+.bg{fill:#07111f}.phone{fill:#0a1728;stroke:#294766;stroke-width:4}.card{fill:#0e2238;stroke:#1e3d5c;stroke-width:2}
+.title{font:800 42px Arial,sans-serif;fill:#eef6ff}.sub{font:20px Arial,sans-serif;fill:#9db4cc}.h{font:700 26px Arial,sans-serif;fill:#eef6ff}
+.body{font:20px Arial,sans-serif;fill:#d8e7f7}.small{font:17px Arial,sans-serif;fill:#9db4cc}.label{font:700 14px Arial,sans-serif;letter-spacing:2px;fill:#9db4cc}
+.value{font:800 44px Arial,sans-serif;fill:#eef6ff}.amber{fill:#ffc857}.teal{fill:#18c8b9}.btn{fill:#0a1a2c;stroke:#1e3d5c;stroke-width:2}.primary{fill:#18c8b9}
+.btnText{font:700 19px Arial,sans-serif;fill:#eef6ff}.primaryText{font:700 19px Arial,sans-serif;fill:#04201d}
+</style></defs>
+<rect class="bg" width="900" height="1200"/>
+<rect class="phone" x="190" y="45" width="520" height="1110" rx="58"/>
+<rect x="390" y="72" width="120" height="18" rx="9" fill="#294766"/>
+<text class="title" x="450" y="155" text-anchor="middle">Smart Room</text>
+<text class="sub" x="450" y="190" text-anchor="middle">Mobile control app</text>
+<rect class="card" x="235" y="225" width="430" height="92" rx="22"/>
+<circle cx="282" cy="271" r="10" fill="#18c8b9"/>
+<text class="body" x="310" y="264">ESP32 connected</text>
+<text class="small" x="310" y="294">192.168.4.1 · same Wi-Fi</text>
+
+<rect class="card" x="235" y="345" width="430" height="215" rx="24"/>
+<text class="label" x="265" y="390">LIGHT</text>
+<text class="value amber" x="265" y="445">ON</text>
+<text class="small" x="390" y="440">Mode: Auto</text>
+<rect class="btn" x="265" y="475" width="118" height="52" rx="14"/><text class="btnText" x="324" y="509" text-anchor="middle">ON</text>
+<rect class="btn" x="398" y="475" width="118" height="52" rx="14"/><text class="btnText" x="457" y="509" text-anchor="middle">OFF</text>
+<rect class="primary" x="531" y="475" width="104" height="52" rx="14"/><text class="primaryText" x="583" y="509" text-anchor="middle">AUTO</text>
+
+<rect class="card" x="235" y="590" width="430" height="215" rx="24"/>
+<text class="label" x="265" y="635">FAN</text>
+<text class="value teal" x="265" y="690">ON</text>
+<text class="small" x="390" y="685">Mode: Auto · 29.4°C</text>
+<rect class="btn" x="265" y="720" width="118" height="52" rx="14"/><text class="btnText" x="324" y="754" text-anchor="middle">ON</text>
+<rect class="btn" x="398" y="720" width="118" height="52" rx="14"/><text class="btnText" x="457" y="754" text-anchor="middle">OFF</text>
+<rect class="primary" x="531" y="720" width="104" height="52" rx="14"/><text class="primaryText" x="583" y="754" text-anchor="middle">AUTO</text>
+
+<g>
+<rect class="card" x="235" y="835" width="205" height="132" rx="22"/>
+<text class="label" x="260" y="875">ROOM</text><text class="h teal" x="260" y="918">Occupied</text>
+<rect class="card" x="460" y="835" width="205" height="132" rx="22"/>
+<text class="label" x="485" y="875">BRIGHTNESS</text><text class="h" x="485" y="918">18%</text>
+</g>
+<rect class="primary" x="235" y="1000" width="430" height="62" rx="16"/>
+<text class="primaryText" x="450" y="1040" text-anchor="middle">Demo mode available</text>
+<text class="small" x="450" y="1105" text-anchor="middle">Preview uses simulated values</text>
+</svg>

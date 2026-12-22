@@ -1,6 +1,6 @@
 # Smart Room Energy Saver
 
-An occupancy-aware IoT prototype that switches a low-voltage LED light on only when a room is occupied **and** ambient light is insufficient. An optional 5 V fan provides ventilation control. The ESP32 hosts a live local web dashboard for monitoring, settings, event history, and manual override.
+An occupancy-aware IoT prototype that switches a low-voltage LED light on only when a room is occupied **and** ambient light is insufficient. An optional 5 V fan provides ventilation control. The ESP32 hosts a live local web dashboard, and the project also includes a mobile web app and an Android app for switching the light/fan from a phone.
 
 > **Safety:** This project is a low-voltage prototype. Do not connect household mains wiring to the ESP32, breadboard, LED circuit, or fan driver. Any real mains-lighting version must use properly rated enclosed equipment and qualified supervision.
 
@@ -13,6 +13,10 @@ An occupancy-aware IoT prototype that switches a low-voltage LED light on only w
 ### Interactive simulator
 
 ![Smart Room Energy Saver simulator preview](screenshots/simulator-preview.svg)
+
+### Mobile app
+
+![Smart Room Energy Saver mobile app preview](screenshots/mobile-app-preview.svg)
 
 ### Wiring diagram
 
@@ -29,6 +33,17 @@ smart-room-energy-saver/
 │       └── SmartRoomEnergySaver.ino   # Complete ESP32 firmware + dashboard
 ├── dashboard-simulator/
 │   └── index.html                     # Demo without hardware
+├── mobile-web-app/
+│   ├── index.html                     # Phone web app / PWA
+│   ├── manifest.webmanifest
+│   ├── sw.js
+│   └── icon.svg
+├── android-app/
+│   ├── app/src/main/                  # Native Android source
+│   ├── build-apk.sh
+│   └── README.md
+├── releases/
+│   └── SmartRoomEnergySaver-debug.apk  # Installable debug APK in project ZIP/release
 ├── analysis/
 │   ├── generate_sample_data.py        # Clearly labelled synthetic data
 │   ├── analyze_results.py             # Threshold/timeout tuning + metrics
@@ -38,10 +53,12 @@ smart-room-energy-saver/
 │   ├── WIRING.md
 │   ├── wiring-diagram.svg
 │   ├── BOM.csv
+│   ├── DEMO_SCRIPT.md
 │   └── TEST_PLAN.md
 ├── screenshots/
 │   ├── dashboard-preview.svg
 │   ├── simulator-preview.svg
+│   ├── mobile-app-preview.svg
 │   └── wiring-diagram.svg
 └── tests/
     └── test_control_logic.py
@@ -185,6 +202,26 @@ Open `dashboard-simulator/index.html` in a browser. It demonstrates the same cor
 - Light/fan state, event log, history chart, and estimated energy
 
 The simulator is for demonstration and logic testing; it does not replace hardware measurements.
+
+## Mobile apps
+
+Two phone control options are included:
+
+### Mobile web app
+
+Open `mobile-web-app/index.html` on a phone. It has:
+
+- Clearly labelled **Demo mode** for presentation without hardware
+- **ESP32 Device mode** using the device address, for example `192.168.4.1` or `smartroom.local`
+- Light and fan **ON / OFF / AUTO** controls
+- Occupancy, brightness, temperature, estimated energy, settings, and events
+- Web app manifest/service worker for add-to-home-screen where supported
+
+### Android app
+
+Install `releases/SmartRoomEnergySaver-debug.apk` on an Android phone. This is a debug-signed APK for direct installation and presentation, not a Play Store release. Android source and build instructions are in [`android-app/`](android-app/).
+
+For real control, the phone and ESP32 must be reachable on the same trusted local network. Enter the ESP32 address in Device mode and tap Connect. Manual ON/OFF returns to Auto after the configured override time.
 
 ## Data analysis
 

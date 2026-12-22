@@ -362,7 +362,15 @@ const char DASHBOARD_HTML[] PROGMEM = R"rawliteral(
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Smart Room">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
 <title>Smart Room Energy Saver</title>
 <style>
   :root{color-scheme:dark;--bg:#07111f;--panel:#0d1d31;--panel2:#10263f;--text:#eef6ff;--muted:#9db4cc;--accent:#18c8b9;--amber:#ffc857;--red:#ff6b6b;--border:#1e3a56}
@@ -519,11 +527,50 @@ String statusJson() {
   return json;
 }
 
+void sendCorsHeaders() {
+  // The dashboard has no login and is intended for a trusted local network.
+  // CORS lets the separate mobile web app and Android app call this API.
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.sendHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  server.sendHeader("Access-Control-Allow-Headers", "Content-Type");
+  server.sendHeader("Access-Control-Max-Age", "86400");
+}
+
+void handleOptions() {
+  sendCorsHeaders();
+  server.send(204, "text/plain", "");
+}
+
 void handleRoot() {
   server.send_P(200, "text/html", DASHBOARD_HTML);
 }
 
+void handleManifest() {
+  const char* manifest =
+      "{\"name\":\"Smart Room Energy Saver\","
+      "\"short_name\":\"Smart Room\","
+      "\"start_url\":\"/\","
+      "\"scope\":\"/\","
+      "\"display\":\"standalone\","
+      "\"background_color\":\"#07111f\","
+      "\"theme_color\":\"#07111f\","
+      "\"icons\":[{\"src\":\"/icon.svg\",\"sizes\":\"any\","
+      "\"type\":\"image/svg+xml\",\"purpose\":\"any\"}]}";
+  server.send(200, "application/manifest+json", manifest);
+}
+
+void handleIcon() {
+  const char* icon =
+      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'>"
+      "<rect width='512' height='512' rx='112' fill='#07111f'/>"
+      "<path d='M112 256 256 128l144 128v144H304v-96H208v96H112z' fill='#18c8b9'/>"
+      "<circle cx='256' cy='292' r='42' fill='#ffc857'/>"
+      "</svg>";
+  server.send(200, "image/svg+xml", icon);
+}
+
 void handleStatus() {
+  sendCorsHeaders();
   server.send(200, "application/json", statusJson());
 }
 
@@ -542,11 +589,13 @@ void handleControl() {
     fanOverrideUntilMs = untilMs;
     addEvent("Fan mode set to " + modeToString(mode));
   } else {
+    sendCorsHeaders();
     server.send(400, "application/json", "{\"error\":\"Unknown device\"}");
     return;
   }
 
   updateControl(millis());
+  sendCorsHeaders();
   server.send(200, "application/json", statusJson());
 }
 
@@ -554,6 +603,7 @@ void handleSettings() {
   if (!server.hasArg("threshold") || !server.hasArg("hysteresis") ||
       !server.hasArg("timeout") || !server.hasArg("fanTemp") ||
       !server.hasArg("overrideMinutes")) {
+    sendCorsHeaders();
     server.send(400, "application/json", "{\"error\":\"Missing settings\"}");
     return;
   }
@@ -564,8 +614,9 @@ void handleSettings() {
   settings.fanTemperatureThresholdC = constrain(server.arg("fanTemp").toFloat(), 18.0f, 40.0f);
   settings.manualOverrideMinutes = constrain(server.arg("overrideMinutes").toInt(), 1, 120);
   saveSettings();
-  addEvent("Settings updated from dashboard");
+  addEvent("Settings updated from mobile app");
   updateControl(millis());
+  sendCorsHeaders();
   server.send(200, "application/json", statusJson());
 }
 
@@ -578,6 +629,7 @@ void handleEvents() {
             ",\"message\":\"" + jsonEscape(eventLog[index].message) + "\"}";
   }
   json += "]";
+  sendCorsHeaders();
   server.send(200, "application/json", json);
 }
 
@@ -589,18 +641,27 @@ void handleLogCsv() {
     message.replace("\"", "\"\"");
     csv += String(eventLog[index].uptimeSec) + ",\"" + message + "\"\n";
   }
+  sendCorsHeaders();
   server.sendHeader("Content-Disposition", "attachment; filename=smart-room-events.csv");
   server.send(200, "text/csv", csv);
 }
 
 void setupWebServer() {
   server.on("/", HTTP_GET, handleRoot);
+  server.on("/manifest.webmanifest", HTTP_GET, handleManifest);
+  server.on("/icon.svg", HTTP_GET, handleIcon);
   server.on("/api/status", HTTP_GET, handleStatus);
   server.on("/api/control", HTTP_POST, handleControl);
   server.on("/api/settings", HTTP_POST, handleSettings);
   server.on("/api/events", HTTP_GET, handleEvents);
   server.on("/api/log.csv", HTTP_GET, handleLogCsv);
+  server.on("/api/status", HTTP_OPTIONS, handleOptions);
+  server.on("/api/control", HTTP_OPTIONS, handleOptions);
+  server.on("/api/settings", HTTP_OPTIONS, handleOptions);
+  server.on("/api/events", HTTP_OPTIONS, handleOptions);
+  server.on("/api/log.csv", HTTP_OPTIONS, handleOptions);
   server.onNotFound([]() {
+    sendCorsHeaders();
     server.send(404, "application/json", "{\"error\":\"Not found\"}");
   });
   server.begin();
