@@ -54,6 +54,7 @@ smart-room-energy-saver/
 │   ├── wiring-diagram.svg
 │   ├── BOM.csv
 │   ├── DEMO_SCRIPT.md
+│   ├── PRESENTATION_CHECKLIST.md
 │   └── TEST_PLAN.md
 ├── screenshots/
 │   ├── dashboard-preview.svg
@@ -249,15 +250,19 @@ Run the logic tests with:
 python3 -m unittest discover -s tests -v
 ```
 
-## Suggested demo script
+## Physical presentation demo
 
-1. Show the dashboard with an empty, bright room: light OFF.
-2. Cover the LDR and move in front of the PIR: light ON.
-3. Uncover the LDR while still moving: light OFF because daylight is sufficient.
-4. Darken the room again, trigger motion, then leave: light turns OFF after the timeout.
-5. Use dashboard manual ON/OFF, then return to Auto.
-6. Change the threshold/timeout from the dashboard and show that settings persist after restart.
-7. Show the event log and CSV download.
+Use [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) for the two-minute spoken script and [`docs/PRESENTATION_CHECKLIST.md`](docs/PRESENTATION_CHECKLIST.md) for shopping, home testing, presentation-day checks, and failure fallback.
+
+Suggested sequence:
+
+1. Power the ESP32 and allow the PIR sensor about 15 seconds to warm up.
+2. Set the no-motion timeout to **30–60 seconds** for the presentation.
+3. Cover the LDR and move in front of the PIR: light ON.
+4. Shine a phone torch on the LDR: light OFF because daylight is sufficient.
+5. Use the mobile app to switch Light/Fan ON or OFF, then return to AUTO.
+6. Stop moving and wait for the timeout: outputs OFF because the room is treated as empty.
+7. If hardware fails, switch calmly to the simulator or mobile app Demo mode and show the same logic.
 
 ## Troubleshooting
 
