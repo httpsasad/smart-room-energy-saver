@@ -1,0 +1,12 @@
+Component,Quantity,Purpose,Required,Estimated cost PKR
+ESP32 development board,1,Main controller and Wi-Fi web server,Yes,800-1500
+PIR motion sensor (HC-SR501 or similar),1,Occupancy/motion detection,Yes,150-300
+LDR with 10k ohm resistor,1 set,Ambient brightness sensing,Yes,50-150
+LED with 220 ohm resistor,1 set,Low-voltage light demonstration,Yes,100-200
+Breadboard and jumper wires,1 set,Solder-free prototype connections,Yes,250-400
+USB cable / regulated 5V supply,1,Low-voltage power,Yes,150-300
+Cardboard / model materials,As needed,Room model for demonstration,Yes,200-500
+DHT11 or DHT22 temperature sensor,1,Temperature-based fan control,Optional,250-700
+5V DC fan,1,Ventilation demonstration,Optional,200-450
+Logic-level MOSFET or driver module,1,Safe fan switching from GPIO,Optional,100-250
+1N4007 diode and resistors,1 set,Flyback protection and gate drive,Optional,50-150

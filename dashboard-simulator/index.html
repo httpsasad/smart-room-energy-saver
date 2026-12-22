@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="Interactive simulator of the Smart Room Energy Saver ESP32 prototype: PIR occupancy, LDR daylight sensing, LED and fan control with manual override." />
+<link rel="icon" href="data:," />
+<title>Smart Room Energy Saver Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  button, select, input:not([type="checkbox"],[type="radio"]) { min-height: 2.5rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#e8edf1; --panel:#ffffff; --panel2:#f2f6f8; --ink:#14212c; --muted:#5a6c7a;
+    --line:#cfdbe3; --accent:#0d7a85; --accent-ink:#ffffff; --amber:#d9820a; --amber-bg:#fdf0dc;
+    --green:#147a45; --green-bg:#e2f3e8; --red:#bf443c; --red-bg:#fbe7e4; --cyan:#0d7a85;
+    --wall:#dbe7ec; --wall2:#c9d9e1; --floor:#b7a58c; --shadow:0 1px 3px rgba(20,40,55,.08),0 8px 24px rgba(20,40,55,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a121a; --panel:#111d28; --panel2:#16242f; --ink:#e7f0f5; --muted:#92a7b6;
+      --line:#22384a; --accent:#2aa7b5; --accent-ink:#06222a; --amber:#f2a63b; --amber-bg:#33260f;
+      --green:#4cc38a; --green-bg:#12301f; --red:#f0837c; --red-bg:#381b18; --cyan:#45c2d4;
+      --wall:#1d2f3e; --wall2:#162634; --floor:#4a3f30; --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
+    }
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{ margin:0; background:var(--bg); color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.45; }
+  .wrap{ max-width:1180px; margin:0 auto; padding:14px 14px 28px; }
+  .mono{ font-family:"IBM Plex Mono",ui-monospace,monospace; }
+
+  /* ---------- top bar ---------- */
+  .topbar{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .badge{ display:inline-flex; align-items:center; gap:7px; font-weight:700; font-size:.78rem;
+    letter-spacing:.04em; text-transform:uppercase; color:var(--amber);
+    background:var(--amber-bg); border:1px solid var(--amber); border-radius:999px; padding:6px 12px; }
+  .badge .dot{ width:8px;height:8px;border-radius:50%;background:var(--amber); animation:pulse 1.6s infinite; }
+  @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.25} }
+  .topbar .spacer{ flex:1; }
+  .clock{ font-family:"IBM Plex Mono",monospace; font-size:.95rem; background:var(--panel);
+    border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+  .clock b{ font-size:1.05rem; }
+  .btn{ appearance:none; border:1px solid var(--line); background:var(--panel); color:var(--ink);
+    border-radius:10px; padding:8px 14px; font:inherit; font-weight:600; font-size:.9rem; cursor:pointer;
+    min-height:40px; }
+  .btn:hover{ border-color:var(--accent); }
+  .btn.primary{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  .btn:focus-visible, .seg button:focus-visible, .preset:focus-visible, input:focus-visible{
+    outline:2px solid var(--accent); outline-offset:2px; }
+  .seg{ display:inline-flex; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:3px; gap:3px; }
+  .seg button{ appearance:none; border:0; background:transparent; color:var(--muted); font:inherit;
+    font-weight:600; font-size:.88rem; padding:7px 13px; border-radius:8px; cursor:pointer; min-height:36px; }
+  .seg button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); }
+  .seg.amber button[aria-pressed="true"]{ background:var(--amber); color:#fff; }
+
+  /* ---------- verdict ---------- */
+  .verdict{ margin-top:12px; background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    box-shadow:var(--shadow); padding:16px 18px; display:flex; flex-wrap:wrap; gap:8px 22px; align-items:center; }
+  .verdict h1{ margin:0; font-size:clamp(1.35rem,3.4vw,1.9rem); line-height:1.15; letter-spacing:-.01em; }
+  .verdict h1 .on{ color:var(--amber); } .verdict h1 .off{ color:var(--muted); }
+  .verdict h1 .fanon{ color:var(--cyan); }
+  .verdict p{ margin:4px 0 0; color:var(--muted); font-size:.95rem; max-width:62ch; }
+  .verdict .modechip{ margin-left:auto; text-align:right; }
+  .modechip .chip{ display:inline-block; font-family:"IBM Plex Mono",monospace; font-size:.8rem; font-weight:600;
+    padding:5px 11px; border-radius:999px; background:var(--green-bg); color:var(--green); border:1px solid var(--green); }
+  .modechip .chip.override{ background:var(--amber-bg); color:var(--amber); border-color:var(--amber); }
+  .modechip small{ display:block; color:var(--muted); margin-top:5px; font-size:.78rem; }
+
+  /* ---------- layout panels ---------- */
+  .grid-main{ display:grid; grid-template-columns:1.45fr .9fr; gap:14px; margin-top:14px; }
+  .panel{ background:var(--panel); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); padding:16px; min-width:0; }
+  .grid-main>*, .grid-3>*, .grid-2>*, .presets>*{ min-width:0; }
+  .panel h2{ margin:0 0 4px; font-size:1.02rem; }
+  .panel .sub{ margin:0 0 12px; color:var(--muted); font-size:.87rem; }
+  @media (max-width:900px){ .grid-main{ grid-template-columns:1fr; } }
+
+  /* ---------- room scene ---------- */
+  .room{ border-radius:12px; overflow:hidden; border:1px solid var(--line); }
+  .room svg{ display:block; width:100%; height:auto; }
+  .scene-label{ font-family:"IBM Plex Mono",monospace; font-size:10.5px; font-weight:600; fill:var(--muted); letter-spacing:.06em; }
+  #fanBlades{ transform-box:fill-box; transform-origin:center; }
+  .fan-on #fanBlades{ animation:spin .55s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  #personWalk{ display:none; }
+  .person-moving #personWalk{ display:block; animation:walk 5s ease-in-out infinite alternate; }
+  @keyframes walk{ from{ transform:translateX(-52px);} to{ transform:translateX(58px);} }
+  .person-moving #walkBody{ animation:bob .5s ease-in-out infinite alternate; }
+  @keyframes bob{ from{ transform:translateY(0);} to{ transform:translateY(-4px);} }
+  #personSit{ display:none; }
+  .person-still #personSit{ display:block; }
+  #pirArcs{ opacity:0; transition:opacity .3s; }
+  .pir-high #pirArcs{ opacity:1; animation:pirpulse 1.1s ease-in-out infinite; }
+  @keyframes pirpulse{ 0%,100%{opacity:.35} 50%{opacity:1} }
+  #lampGlow{ opacity:0; transition:opacity .45s; }
+  .light-on #lampGlow{ opacity:1; }
+  #bulb{ fill:#8fa3ae; transition:fill .3s; }
+  .light-on #bulb{ fill:#ffd97a; }
+  #espLed{ fill:#5b6b78; }
+  .light-on #espLed{ fill:#4cc38a; animation:pulse 1.2s infinite; }
+  #clouds{ animation:drift 26s linear infinite alternate; }
+  @keyframes drift{ from{ transform:translateX(-8px);} to{ transform:translateX(14px);} }
+  .room-caption{ display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:10px; font-size:.83rem; color:var(--muted); }
+  .room-caption b{ color:var(--ink); }
+
+  /* ---------- status cards ---------- */
+  .cards{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .card{ background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:12px 13px; }
+  .card .k{ font-size:.74rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--muted);
+    display:flex; align-items:center; gap:7px; }
+  .card .k .dot{ width:9px;height:9px;border-radius:50%;background:var(--muted); flex:none; }
+  .card .v{ font-size:1.45rem; font-weight:700; line-height:1.2; margin-top:3px; }
+  .card .d{ font-size:.82rem; color:var(--muted); margin-top:2px; }
+  .card.good .k .dot{ background:var(--green); } .card.warn .k .dot{ background:var(--amber); }
+  .card.bad .k .dot{ background:var(--red); }
+  .bar{ height:7px; border-radius:99px; background:var(--line); overflow:hidden; margin-top:8px; }
+  .bar i{ display:block; height:100%; background:var(--amber); border-radius:99px; transition:width .25s linear; }
+  .override-box{ margin-top:14px; border-top:1px solid var(--line); padding-top:13px; }
+  .override-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:9px; flex-wrap:wrap; }
+  .override-row .lab{ font-weight:600; font-size:.93rem; }
+  .override-row .lab small{ display:block; color:var(--muted); font-weight:400; font-size:.79rem; }
+
+  /* ---------- presets ---------- */
+  .presets{ display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:14px; }
+  @media (max-width:900px){ .presets{ grid-template-columns:repeat(2,1fr);} .presets .preset:last-child{ grid-column:span 2; } }
+  @media (max-width:460px){ .presets{ grid-template-columns:1fr;} .presets .preset:last-child{ grid-column:auto; } }
+  .preset{ text-align:left; appearance:none; font:inherit; cursor:pointer; background:var(--panel);
+    border:1px solid var(--line); border-radius:14px; padding:13px 14px; color:var(--ink); box-shadow:var(--shadow); min-height:44px; }
+  .preset:hover{ border-color:var(--accent); }
+  .preset[aria-pressed="true"]{ border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent), var(--shadow); }
+  .preset .n{ font-family:"IBM Plex Mono",monospace; font-size:.72rem; color:var(--accent); font-weight:600; }
+  .preset .t{ font-weight:700; margin:2px 0 3px; font-size:.96rem; }
+  .preset .e{ font-size:.81rem; color:var(--muted); line-height:1.4; }
+
+  /* ---------- controls ---------- */
+  .grid-3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-top:14px; }
+  @media (max-width:900px){ .grid-3{ grid-template-columns:1fr; } }
+  .field{ margin-top:14px; }
+  .field:first-of-type{ margin-top:6px; }
+  .field label{ display:flex; justify-content:space-between; align-items:baseline; gap:10px;
+    font-weight:600; font-size:.92rem; margin-bottom:5px; }
+  .field label .val{ font-family:"IBM Plex Mono",monospace; font-size:.88rem; color:var(--accent); font-weight:600; white-space:nowrap; }
+  .field .hint{ font-size:.79rem; color:var(--muted); margin-top:3px; }
+  input[type="range"]{ width:100%; accent-color:var(--accent); height:36px; margin:0; cursor:pointer; }
+  .person-seg{ display:flex; width:100%; }
+  .person-seg button{ flex:1; }
+  .numrow{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; margin-top:12px; }
+  .numrow label{ font-size:.8rem; font-weight:600; color:var(--muted); display:block; }
+  .numrow input{ width:100%; margin-top:4px; font:inherit; font-family:"IBM Plex Mono",monospace;
+    background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:9px; padding:7px 9px; }
+  .energy-big{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px; }
+  .estat{ background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:11px 12px; }
+  .estat .k{ font-size:.73rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .estat .v{ font-size:1.3rem; font-weight:700; margin-top:2px; }
+  .estat .v small{ font-size:.8rem; color:var(--muted); font-weight:500; }
+  .estat.saved .v{ color:var(--green); }
+  .energy-note{ font-size:.8rem; color:var(--muted); margin-top:10px; }
+
+  /* ---------- chart + log ---------- */
+  .grid-2{ display:grid; grid-template-columns:1.45fr .9fr; gap:14px; margin-top:14px; }
+  @media (max-width:900px){ .grid-2{ grid-template-columns:1fr; } }
+  .legend{ display:flex; flex-wrap:wrap; gap:5px 16px; font-size:.8rem; color:var(--muted); margin-bottom:8px; }
+  .legend span{ display:inline-flex; align-items:center; gap:6px; }
+  .sw{ width:16px; height:4px; border-radius:2px; display:inline-block; }
+  .sw.box{ height:10px; width:14px; border-radius:3px; }
+  #chart{ width:100%; height:210px; display:block; }
+  .log{ list-style:none; margin:0; padding:0; max-height:252px; overflow:auto; }
+  .log li{ display:flex; gap:9px; padding:7px 2px; border-bottom:1px solid var(--line); font-size:.86rem; align-items:baseline; }
+  .log li:last-child{ border-bottom:0; }
+  .log time{ font-family:"IBM Plex Mono",monospace; font-size:.78rem; color:var(--muted); flex:none; }
+  .log .dot{ width:8px;height:8px;border-radius:50%;flex:none; position:relative; top:-1px; background:var(--muted); }
+  .log .dot.light{ background:var(--amber);} .log .dot.fan{ background:var(--cyan);}
+  .log .dot.motion{ background:var(--green);} .log .dot.sys{ background:var(--red);}
+  .log-empty{ color:var(--muted); font-size:.88rem; }
+
+  /* ---------- logic / pins ---------- */
+  pre.logic{ margin:0; background:var(--panel2); border:1px solid var(--line); border-radius:12px;
+    padding:14px; overflow-x:auto; max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere;
+    font-family:"IBM Plex Mono",monospace; font-size:.83rem; line-height:1.65; }
+  pre.logic .c{ color:var(--muted); } pre.logic .kw{ color:var(--accent); font-weight:600; }
+  table.pins{ width:100%; border-collapse:collapse; font-size:.88rem; }
+  table.pins th, table.pins td{ text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.pins th{ color:var(--muted); font-size:.76rem; text-transform:uppercase; letter-spacing:.06em; }
+  table.pins td.pin{ font-family:"IBM Plex Mono",monospace; font-weight:600; white-space:nowrap; }
+  .safety{ margin-top:12px; background:var(--red-bg); border:1px solid var(--red); color:var(--ink);
+    border-radius:12px; padding:11px 13px; font-size:.86rem; }
+  footer{ margin-top:18px; color:var(--muted); font-size:.83rem; text-align:center; }
+  @media (prefers-reduced-motion: reduce){
+    .fan-on #fanBlades, .person-moving #personWalk, .person-moving #walkBody,
+    .pir-high #pirArcs, #clouds, .badge .dot, .light-on #espLed{ animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- top bar -->
+  <div class="topbar">
+    <span class="badge"><span class="dot"></span>Simulator — no hardware connected</span>
+    <div class="spacer"></div>
+    <div class="clock" aria-label="Simulated time">⏱ <b id="clock">00:00</b> <span style="color:var(--muted)">sim time</span></div>
+    <div class="seg" role="group" aria-label="Simulation speed">
+      <button type="button" data-speed="1" aria-pressed="false">1×</button>
+      <button type="button" data-speed="5" aria-pressed="true">5×</button>
+      <button type="button" data-speed="15" aria-pressed="false">15×</button>
+    </div>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+    <button class="btn" id="resetBtn" type="button">↺ Reset</button>
+  </div>
+
+  <!-- verdict -->
+  <section class="verdict" aria-live="polite">
+    <div>
+      <h1 id="verdictTitle">Light ON · Fan ON</h1>
+      <p id="verdictReason">—</p>
+    </div>
+    <div class="modechip">
+      <span class="chip" id="modeChip">AUTO MODE</span>
+      <small id="modeNote">ESP32 rules decide both outputs</small>
+    </div>
+  </section>
+
+  <!-- room + status -->
+  <div class="grid-main">
+    <section class="panel">
+      <h2>Room</h2>
+      <p class="sub">Window daylight, ceiling LED, wall fan, PIR sensor and the ESP32 — all reacting to the same rules as the firmware.</p>
+      <div class="room" id="roomBox">
+        <svg id="scene" viewBox="0 0 640 400" role="img" aria-label="Animated room showing window, lamp, fan, person and sensors">
+          <defs>
+            <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffe9a8" stop-opacity=".85"/>
+              <stop offset="55%" stop-color="#ffd97a" stop-opacity=".35"/>
+              <stop offset="100%" stop-color="#ffd97a" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" id="skyTop" stop-color="#274b6b"/>
+              <stop offset="100%" id="skyBot" stop-color="#3d6a8f"/>
+            </linearGradient>
+          </defs>
+
+          <!-- walls & floor -->
+          <rect x="0" y="0" width="640" height="318" fill="var(--wall)"/>
+          <rect x="0" y="0" width="640" height="26" fill="var(--wall2)"/>
+          <polygon points="0,318 640,318 640,400 0,400" fill="var(--floor)"/>
+          <ellipse cx="320" cy="362" rx="180" ry="24" fill="#000" opacity=".10"/>
+
+          <!-- window -->
+          <g>
+            <rect x="38" y="48" width="176" height="196" rx="8" fill="url(#skyGrad)"/>
+            <g id="stars" fill="#fff">
+              <circle cx="70" cy="80" r="1.8"/><circle cx="120" cy="66" r="1.4"/><circle cx="170" cy="92" r="1.7"/>
+              <circle cx="92" cy="120" r="1.3"/><circle cx="195" cy="70" r="1.4"/><circle cx="150" cy="140" r="1.2"/>
+            </g>
+            <circle id="sun" cx="168" cy="96" r="24" fill="#ffd94d"/>
+            <g id="clouds" fill="#ffffff" opacity=".85">
+              <ellipse cx="92" cy="92" rx="30" ry="12"/><ellipse cx="112" cy="84" rx="22" ry="11"/>
+              <ellipse cx="160" cy="150" rx="26" ry="10"/>
+            </g>
+            <polygon points="38,244 110,178 160,220 214,186 214,244" fill="#2e5d43" opacity=".8"/>
+            <rect x="38" y="48" width="176" height="196" rx="8" fill="none" stroke="#7d939f" stroke-width="7"/>
+            <line x1="126" y1="48" x2="126" y2="244" stroke="#7d939f" stroke-width="5"/>
+            <line x1="38" y1="146" x2="214" y2="146" stroke="#7d939f" stroke-width="5"/>
+            <polygon id="rays" points="214,70 430,300 300,318 214,190" fill="#ffe9a8" opacity="0"/>
+            <text class="scene-label" x="38" y="264">WINDOW · DAYLIGHT</text>
+          </g>
+
+          <!-- darkness overlay (ambient) -->
+          <rect id="darkOverlay" x="0" y="0" width="640" height="400" fill="#05101d" opacity=".35" pointer-events="none"/>
+
+          <!-- PIR sensor -->
+          <g>
+            <rect x="238" y="40" width="34" height="24" rx="6" fill="#eef3f6" stroke="#7d939f" stroke-width="2"/>
+            <circle cx="255" cy="52" r="7" fill="#f4f8fa" stroke="#7d939f" stroke-width="2"/>
+            <g id="pirArcs" fill="none" stroke="#4cc38a" stroke-width="3" stroke-linecap="round">
+              <path d="M232 78 Q255 96 278 78"/>
+              <path d="M220 94 Q255 122 290 94"/>
+              <path d="M208 112 Q255 150 302 112"/>
+            </g>
+            <text class="scene-label" x="232" y="34">PIR · GPIO 27</text>
+          </g>
+
+          <!-- LDR -->
+          <g>
+            <circle cx="228" cy="222" r="8" fill="#e8b34b" stroke="#9c7414" stroke-width="2"/>
+            <path d="M224 218 q4 4 0 8 M232 218 q-4 4 0 8" stroke="#9c7414" stroke-width="1.6" fill="none"/>
+            <text class="scene-label" x="176" y="208">LDR · GPIO 34</text>
+          </g>
+
+          <!-- ceiling lamp -->
+          <g>
+            <circle id="lampGlow" cx="352" cy="118" r="118" fill="url(#glowGrad)"/>
+            <line x1="352" y1="26" x2="352" y2="72" stroke="#5b6b78" stroke-width="4"/>
+            <polygon points="322,100 382,100 366,70 338,70" fill="#33505f"/>
+            <circle id="bulb" cx="352" cy="104" r="11"/>
+            <text class="scene-label" x="386" y="86">LED · GPIO 26</text>
+          </g>
+
+          <!-- wall fan -->
+          <g>
+            <circle cx="548" cy="104" r="52" fill="none" stroke="#7d939f" stroke-width="3"/>
+            <circle cx="548" cy="104" r="40" fill="none" stroke="#7d939f" stroke-width="1.4" opacity=".55"/>
+            <g id="fanBlades" fill="#5f93a8">
+              <ellipse cx="548" cy="76" rx="13" ry="27"/>
+              <ellipse cx="548" cy="76" rx="13" ry="27" transform="rotate(120 548 104)"/>
+              <ellipse cx="548" cy="76" rx="13" ry="27" transform="rotate(240 548 104)"/>
+            </g>
+            <circle cx="548" cy="104" r="10" fill="#33505f"/>
+            <line x1="548" y1="156" x2="548" y2="176" stroke="#5b6b78" stroke-width="5"/>
+            <text class="scene-label" x="508" y="192">FAN · GPIO 25</text>
+          </g>
+
+          <!-- ESP32 board -->
+          <g>
+            <rect x="452" y="196" width="64" height="40" rx="6" fill="#14424e"/>
+            <rect x="460" y="206" width="26" height="20" rx="3" fill="#0a2c34"/>
+            <circle id="espLed" cx="502" cy="208" r="4"/>
+            <g fill="#c8a24a"><rect x="458" y="192" width="4" height="6"/><rect x="468" y="192" width="4" height="6"/>
+            <rect x="478" y="192" width="4" height="6"/><rect x="488" y="192" width="4" height="6"/><rect x="498" y="192" width="4" height="6"/></g>
+            <text class="scene-label" x="452" y="252">ESP32</text>
+          </g>
+
+          <!-- plant -->
+          <g>
+            <polygon points="52,318 88,318 82,352 58,352" fill="#a85f3d"/>
+            <path d="M70 318 C58 292 44 286 34 290 C44 306 56 314 70 318 C70 294 78 278 92 272 C94 292 86 310 70 318 C82 300 98 296 108 302 C98 314 84 318 70 318Z" fill="#2e7d4f"/>
+          </g>
+
+          <!-- desk + laptop + chair -->
+          <g>
+            <rect x="428" y="296" width="168" height="10" rx="3" fill="#7a5c3e"/>
+            <rect x="440" y="306" width="8" height="52" fill="#5f4630"/>
+            <rect x="576" y="306" width="8" height="52" fill="#5f4630"/>
+            <rect x="508" y="262" width="52" height="34" rx="4" fill="#22303c"/>
+            <rect x="513" y="267" width="42" height="24" rx="2" fill="#7fd4e8"/>
+            <rect x="502" y="296" width="64" height="5" rx="2" fill="#33434f"/>
+            <rect x="404" y="300" width="10" height="44" rx="4" fill="#4a5a66"/>
+            <rect x="404" y="332" width="42" height="9" rx="4" fill="#4a5a66"/>
+            <rect x="424" y="341" width="7" height="22" fill="#33434f"/>
+          </g>
+
+          <!-- walking person -->
+          <g id="personWalk">
+            <g id="walkBody">
+              <circle cx="322" cy="212" r="17" fill="#e0a878"/>
+              <path d="M305 208 a17 15 0 0 1 34 0 l0 -4 a17 13 0 0 0 -34 0Z" fill="#2b2b33"/>
+              <rect x="306" y="230" width="32" height="56" rx="13" fill="#0d7a85"/>
+              <rect x="292" y="236" width="13" height="44" rx="6" fill="#0a626c" transform="rotate(14 298 238)"/>
+              <rect x="339" y="236" width="13" height="44" rx="6" fill="#0a626c" transform="rotate(-14 345 238)"/>
+              <rect x="308" y="282" width="13" height="52" rx="6" fill="#2f3e4c" transform="rotate(10 314 284)"/>
+              <rect x="324" y="282" width="13" height="52" rx="6" fill="#25333f" transform="rotate(-12 330 284)"/>
+            </g>
+          </g>
+
+          <!-- seated (still) person -->
+          <g id="personSit">
+            <circle cx="430" cy="248" r="16" fill="#e0a878"/>
+            <path d="M414 244 a16 14 0 0 1 32 0 l0 -4 a16 12 0 0 0 -32 0Z" fill="#2b2b33"/>
+            <rect x="415" y="265" width="30" height="52" rx="12" fill="#b85c38"/>
+            <rect x="440" y="278" width="40" height="12" rx="6" fill="#9c4a2c" transform="rotate(16 442 282)"/>
+            <rect x="422" y="312" width="44" height="14" rx="7" fill="#2f3e4c"/>
+            <rect x="452" y="322" width="13" height="40" rx="6" fill="#25333f"/>
+          </g>
+        </svg>
+      </div>
+      <div class="room-caption">
+        <span>Person: <b id="capPerson">Moving</b></span>
+        <span>PIR output: <b id="capPir">HIGH</b></span>
+        <span>Daylight: <b id="capDay">22%</b></span>
+        <span>Draw now: <b id="capDraw">62 W</b></span>
+      </div>
+    </section>
+
+    <!-- status + override -->
+    <section class="panel">
+      <h2>Live status</h2>
+      <p class="sub">What the ESP32 dashboard would show right now.</p>
+      <div class="cards">
+        <div class="card" id="cardOcc">
+          <div class="k"><span class="dot"></span>Occupancy · PIR</div>
+          <div class="v" id="occVal">Occupied</div>
+          <div class="d" id="occDetail">Motion detected</div>
+          <div class="bar" aria-hidden="true"><i id="occBar" style="width:100%"></i></div>
+        </div>
+        <div class="card" id="cardBright">
+          <div class="k"><span class="dot"></span>Brightness · LDR</div>
+          <div class="v" id="brightVal">22%</div>
+          <div class="d" id="brightDetail">ADC ≈ 901 / 4095 · Dim</div>
+        </div>
+        <div class="card" id="cardLight">
+          <div class="k"><span class="dot"></span>LED light</div>
+          <div class="v" id="lightVal">ON</div>
+          <div class="d" id="lightDetail">Auto · occupied + dim</div>
+        </div>
+        <div class="card" id="cardFan">
+          <div class="k"><span class="dot"></span>Fan · temp</div>
+          <div class="v" id="fanVal">ON</div>
+          <div class="d" id="fanDetail">29.0°C ≥ 28.0°C · Auto</div>
+        </div>
+      </div>
+
+      <div class="override-box">
+        <h2 style="font-size:.98rem">Manual override</h2>
+        <p class="sub" style="margin-bottom:2px">Same as the dashboard buttons in the proposal. Pick <b>Auto</b> to hand control back to the ESP32 rules.</p>
+        <div class="override-row">
+          <div class="lab">Light<small id="lightModeNote">Following Auto rules</small></div>
+          <div class="seg amber" role="group" aria-label="Light override">
+            <button type="button" data-light-mode="auto" aria-pressed="true">Auto</button>
+            <button type="button" data-light-mode="on" aria-pressed="false">On</button>
+            <button type="button" data-light-mode="off" aria-pressed="false">Off</button>
+          </div>
+        </div>
+        <div class="override-row">
+          <div class="lab">Fan<small id="fanModeNote">Following Auto rules</small></div>
+          <div class="seg" role="group" aria-label="Fan override">
+            <button type="button" data-fan-mode="auto" aria-pressed="true">Auto</button>
+            <button type="button" data-fan-mode="on" aria-pressed="false">On</button>
+            <button type="button" data-fan-mode="off" aria-pressed="false">Off</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- presets -->
+  <div class="presets" role="group" aria-label="Scenario presets">
+    <button class="preset" type="button" data-preset="emptyBright" aria-pressed="false">
+      <span class="n">SCENARIO 1</span><div class="t">Empty bright room</div>
+      <div class="e">Nobody inside, strong daylight. Expected: light &amp; fan stay OFF.</div>
+    </button>
+    <button class="preset" type="button" data-preset="enterDim" aria-pressed="true">
+      <span class="n">SCENARIO 2</span><div class="t">Enter dim room</div>
+      <div class="e">Person walks in, room is dim and warm. Expected: light ON, fan ON.</div>
+    </button>
+    <button class="preset" type="button" data-preset="daylight" aria-pressed="false">
+      <span class="n">SCENARIO 3</span><div class="t">Daylight sufficient</div>
+      <div class="e">Person inside but window light is enough. Expected: light stays OFF.</div>
+    </button>
+    <button class="preset" type="button" data-preset="sitsStill" aria-pressed="false">
+      <span class="n">SCENARIO 4</span><div class="t">Person sits still</div>
+      <div class="e">PIR sees no movement. Expected: light holds ON, then OFF after timeout — the known PIR limit.</div>
+    </button>
+    <button class="preset" type="button" data-preset="leaves" aria-pressed="false">
+      <span class="n">SCENARIO 5</span><div class="t">Person leaves</div>
+      <div class="e">Room empties while dim. Expected: light &amp; fan switch OFF once the no-motion timeout ends.</div>
+    </button>
+  </div>
+
+  <!-- controls -->
+  <div class="grid-3">
+    <section class="panel">
+      <h2>Person &amp; environment</h2>
+      <p class="sub">You play the role of the room. The sensors only see what you set here.</p>
+      <div class="field">
+        <label id="personLab">Person in room</label>
+        <div class="seg person-seg" role="group" aria-labelledby="personLab">
+          <button type="button" data-person="absent" aria-pressed="false">Absent</button>
+          <button type="button" data-person="moving" aria-pressed="true">Moving</button>
+          <button type="button" data-person="still" aria-pressed="false">Sitting still</button>
+        </div>
+        <div class="hint">A PIR detects <b>movement</b>, not presence — a still person looks empty once the timeout runs out.</div>
+      </div>
+      <div class="field">
+        <label for="brightness">Daylight brightness <span class="val" id="brightnessVal">22%</span></label>
+        <input type="range" id="brightness" min="0" max="100" step="1" value="22">
+        <div class="hint">Ambient light at the LDR (window / curtains), before the LED adds its own light.</div>
+      </div>
+      <div class="field">
+        <label for="temp">Room temperature <span class="val" id="tempVal">29.0°C</span></label>
+        <input type="range" id="temp" min="16" max="40" step="0.5" value="29">
+        <div class="hint">Optional temperature sensor reading used for fan control.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>ESP32 settings</h2>
+      <p class="sub">The values stored in flash on the real board. Change them and watch the decisions change.</p>
+      <div class="field">
+        <label for="threshold">Brightness threshold <span class="val" id="thresholdVal">40%</span></label>
+        <input type="range" id="threshold" min="10" max="80" step="1" value="40">
+      </div>
+      <div class="field">
+        <label for="hysteresis">Hysteresis band <span class="val" id="hysteresisVal">±4%</span></label>
+        <input type="range" id="hysteresis" min="0" max="24" step="2" value="8">
+        <div class="hint" id="hystHint">Light may turn ON below 36%, daylight counts as enough above 44%. In between, the previous state holds — no flicker.</div>
+      </div>
+      <div class="field">
+        <label for="timeout">No-motion timeout <span class="val" id="timeoutVal">30 s</span></label>
+        <input type="range" id="timeout" min="5" max="120" step="5" value="30">
+        <div class="hint">How long after the last PIR motion the room still counts as occupied.</div>
+      </div>
+      <div class="field">
+        <label for="fanTemp">Fan temperature <span class="val" id="fanTempVal">28.0°C</span></label>
+        <input type="range" id="fanTemp" min="20" max="35" step="0.5" value="28">
+        <div class="hint">Fan runs (Auto) when occupied and temperature reaches this value.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Estimated energy</h2>
+      <p class="sub">Room-scale estimate from your wattage assumptions — not measured hardware data.</p>
+      <div class="energy-big">
+        <div class="estat"><div class="k">Used this session</div><div class="v" id="energyUsed">0 <small>Wh</small></div></div>
+        <div class="estat saved"><div class="k">Saved vs always-on</div><div class="v" id="energySaved">0 <small>Wh</small></div></div>
+        <div class="estat"><div class="k">Saving</div><div class="v" id="energyPct">0%</div></div>
+        <div class="estat"><div class="k">Cost saved (est.)</div><div class="v" id="energyCost">Rs 0.00</div></div>
+      </div>
+      <div class="numrow">
+        <div><label for="lightW">Light watts</label><input type="number" id="lightW" min="1" max="200" step="1" value="12"></div>
+        <div><label for="fanW">Fan watts</label><input type="number" id="fanW" min="1" max="300" step="1" value="50"></div>
+        <div><label for="tariff">Rs / kWh</label><input type="number" id="tariff" min="0" max="500" step="1" value="50"></div>
+      </div>
+      <p class="energy-note" id="energyNote">Baseline = light + fan left ON for the whole session. Run Scenario 1 or 3 to watch savings grow; Scenario 2 uses full power because both are genuinely needed.</p>
+    </section>
+  </div>
+
+  <!-- chart + log -->
+  <div class="grid-2">
+    <section class="panel">
+      <h2>History</h2>
+      <p class="sub">Last 3 minutes of simulated time. The shaded band is the hysteresis zone around your threshold.</p>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--cyan)"></i>Brightness %</span>
+        <span><i class="sw" style="background:var(--muted)"></i>Threshold</span>
+        <span><i class="sw box" style="background:var(--amber);opacity:.55"></i>Light ON</span>
+        <span><i class="sw box" style="background:var(--green);opacity:.45"></i>Occupied</span>
+      </div>
+      <canvas id="chart" aria-label="Chart of brightness, light state and occupancy over time"></canvas>
+      <button class="btn" id="csvBtn" type="button" style="margin-top:10px">⬇ Download history CSV</button>
+    </section>
+    <section class="panel">
+      <h2>Event log</h2>
+      <p class="sub">Every decision the controller makes, with its reason — like the serial monitor on the real ESP32.</p>
+      <ul class="log" id="log"></ul>
+    </section>
+  </div>
+
+  <!-- logic + pins -->
+  <div class="grid-2">
+    <section class="panel">
+      <h2>Firmware logic being simulated</h2>
+      <p class="sub">The same rule set as Table 3 of the proposal, running once per loop on the ESP32.</p>
+<pre class="logic"><span class="c">// every loop iteration</span>
+motion   = digitalRead(PIR_PIN);        <span class="c">// GPIO 27</span>
+bright   = analogRead(LDR_PIN) / 4095;  <span class="c">// GPIO 34, ADC1</span>
+<span class="kw">if</span> (motion) lastMotion = now;
+occupied = (now - lastMotion) &lt; timeout;
+
+<span class="c">// hysteresis: two thresholds, no flicker</span>
+<span class="kw">if</span> (bright &lt; threshold - band/2) dim = <span class="kw">true</span>;
+<span class="kw">if</span> (bright &gt; threshold + band/2) dim = <span class="kw">false</span>;
+
+lightAuto = occupied &amp;&amp; dim;
+fanAuto   = occupied &amp;&amp; (temp &gt;= fanTemp);
+
+light = overrideLight ?? lightAuto;  <span class="c">// GPIO 26</span>
+fan   = overrideFan   ?? fanAuto;    <span class="c">// GPIO 25 via driver</span></pre>
+    </section>
+    <section class="panel">
+      <h2>Wiring (from the proposal)</h2>
+      <p class="sub">Suggested pin map for the physical build this simulator stands in for.</p>
+      <table class="pins">
+        <tr><th>Component</th><th>ESP32 pin</th><th>Notes</th></tr>
+        <tr><td>PIR motion sensor</td><td class="pin">GPIO 27</td><td>Digital in; allow warm-up after power-up</td></tr>
+        <tr><td>LDR + resistor divider</td><td class="pin">GPIO 34</td><td>ADC1 — ADC2 conflicts with Wi-Fi</td></tr>
+        <tr><td>LED + 220 Ω resistor</td><td class="pin">GPIO 26</td><td>Low-voltage demo light</td></tr>
+        <tr><td>Temperature sensor <span style="color:var(--muted)">(optional)</span></td><td class="pin">GPIO 4</td><td>Ventilation extension</td></tr>
+        <tr><td>5 V fan via transistor/driver <span style="color:var(--muted)">(optional)</span></td><td class="pin">GPIO 25</td><td>Pin drives the driver, never the fan directly; add flyback diode + common ground</td></tr>
+      </table>
+      <div class="safety"><b>Safety:</b> build and demo at low voltage only (USB power, LED, 5 V fan). Never connect household mains wiring to the ESP32 or breadboard.</div>
+    </section>
+  </div>
+
+  <footer>
+    Smart Room Energy Saver — interactive simulator of the proposed ESP32 prototype.
+    All readings, energy figures and events are simulated for demonstration; they are not measured hardware data.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  var DEFAULTS = {
+    person:"moving", brightness:22, temp:29,
+    threshold:40, hysteresis:8, timeout:30, fanTemp:28,
+    lightMode:"auto", fanMode:"auto",
+    lightW:12, fanW:50, tariff:50, speed:5
+  };
+
+  var S;               // simulation state
+  var prev = null;     // previous outputs, for transition events
+  var history = [];    // samples for chart / CSV
+  var sampleAcc = 0;
+  var running = true;
+  var lastTick = null;
+
+  function freshState(){
+    return {
+      t:0, person:DEFAULTS.person, brightness:DEFAULTS.brightness, temp:DEFAULTS.temp,
+      threshold:DEFAULTS.threshold, hysteresis:DEFAULTS.hysteresis,
+      timeout:DEFAULTS.timeout, fanTemp:DEFAULTS.fanTemp,
+      lightMode:DEFAULTS.lightMode, fanMode:DEFAULTS.fanMode,
+      lightW:DEFAULTS.lightW, fanW:DEFAULTS.fanW, tariff:DEFAULTS.tariff,
+      speed:DEFAULTS.speed,
+      lastMotion:0, dim:true,
+      occupied:true, pir:false, light:false, fan:false,
+      energyWh:0, baselineWh:0
+    };
+  }
+
+  /* ---------- helpers ---------- */
+  function fmtClock(t){
+    var m = Math.floor(t/60), s = Math.floor(t%60);
+    return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+  }
+  function fmtWh(wh){
+    if (wh < 0.001) return (wh*1000).toFixed(1)+" <small>mWh</small>";
+    if (wh < 10)    return wh.toFixed(3)+" <small>Wh</small>";
+    if (wh < 1000)  return wh.toFixed(1)+" <small>Wh</small>";
+    return (wh/1000).toFixed(3)+" <small>kWh</small>";
+  }
+  function clamp(v,a,b){ return Math.min(b, Math.max(a,v)); }
+  function mix(c1,c2,f){
+    return "rgb("+c1.map(function(v,i){ return Math.round(v+(c2[i]-v)*f); }).join(",")+")";
+  }
+
+  var logEl = $("log");
+  function logEvent(kind, msg){
+    var li = document.createElement("li");
+    var time = document.createElement("time"); time.textContent = fmtClock(S.t);
+    var dot = document.createElement("span"); dot.className = "dot "+kind;
+    var text = document.createElement("span"); text.textContent = msg;
+    li.appendChild(time); li.appendChild(dot); li.appendChild(text);
+    logEl.insertBefore(li, logEl.firstChild);
+    while (logEl.children.length > 80) logEl.removeChild(logEl.lastChild);
+  }
+
+  /* ---------- core rules (mirror the firmware) ---------- */
+  function evaluate(announce){
+    S.pir = (S.person === "moving");
+    if (S.pir) S.lastMotion = S.t;
+    S.occupied = (S.t - S.lastMotion) < S.timeout;
+
+    var onAt  = S.threshold - S.hysteresis/2;
+    var offAt = S.threshold + S.hysteresis/2;
+    var wasDim = S.dim;
+    if (S.brightness < onAt)  S.dim = true;
+    if (S.brightness > offAt) S.dim = false;
+
+    var lightAuto = S.occupied && S.dim;
+    var fanAuto   = S.occupied && S.temp >= S.fanTemp;
+    S.light = S.lightMode === "auto" ? lightAuto : (S.lightMode === "on");
+    S.fan   = S.fanMode   === "auto" ? fanAuto   : (S.fanMode   === "on");
+    S.lightAuto = lightAuto; S.fanAuto = fanAuto;
+    S.onAt = onAt; S.offAt = offAt;
+
+    if (announce && prev){
+      if (!prev.occupied && S.occupied)
+        logEvent("motion","Motion detected — room occupied, timeout timer reset.");
+      if (prev.occupied && !S.occupied)
+        logEvent("sys","No motion for "+S.timeout+" s — room marked empty.");
+      if (wasDim !== S.dim)
+        logEvent("light", S.dim
+          ? "Daylight fell below "+onAt.toFixed(0)+"% — room counts as dim."
+          : "Daylight rose above "+offAt.toFixed(0)+"% — daylight is sufficient.");
+      if (prev.light !== S.light)
+        logEvent("light","Light turned "+(S.light?"ON":"OFF")+" — "+lightReason()+".");
+      if (prev.fan !== S.fan)
+        logEvent("fan","Fan turned "+(S.fan?"ON":"OFF")+" — "+fanReason()+".");
+    }
+    prev = { occupied:S.occupied, light:S.light, fan:S.fan };
+  }
+
+  function lightReason(){
+    if (S.lightMode !== "auto") return "manual override ("+S.lightMode.toUpperCase()+")";
+    if (!S.occupied) return "room empty";
+    if (!S.dim) return "daylight sufficient ("+S.brightness+"% > "+S.offAt.toFixed(0)+"%)";
+    return "occupied and dim ("+S.brightness+"% daylight)";
+  }
+  function fanReason(){
+    if (S.fanMode !== "auto") return "manual override ("+S.fanMode.toUpperCase()+")";
+    if (!S.occupied) return "room empty";
+    if (S.temp < S.fanTemp) return S.temp.toFixed(1)+"°C is below the "+S.fanTemp.toFixed(1)+"°C fan threshold";
+    return "occupied and "+S.temp.toFixed(1)+"°C ≥ "+S.fanTemp.toFixed(1)+"°C";
+  }
+
+  /* ---------- rendering ---------- */
+  var scene = $("scene");
+  function render(){
+    $("clock").textContent = fmtClock(S.t);
+
+    // verdict
+    $("verdictTitle").innerHTML =
+      'Light <span class="'+(S.light?"on":"off")+'">'+(S.light?"ON":"OFF")+"</span> · "+
+      'Fan <span class="'+(S.fan?"fanon":"off")+'">'+(S.fan?"ON":"OFF")+"</span>";
+    $("verdictReason").textContent =
+      "Light: "+lightReason()+". Fan: "+fanReason()+".";
+    var overriding = S.lightMode!=="auto" || S.fanMode!=="auto";
+    var chip = $("modeChip");
+    chip.textContent = overriding ? "MANUAL OVERRIDE" : "AUTO MODE";
+    chip.className = "chip"+(overriding?" override":"");
+    $("modeNote").textContent = overriding
+      ? "Press Auto to return control to the ESP32"
+      : "ESP32 rules decide both outputs";
+
+    // scene classes
+    scene.className.baseVal = "";
+    var cls = [];
+    if (S.light) cls.push("light-on");
+    if (S.fan) cls.push("fan-on");
+    if (S.pir) cls.push("pir-high");
+    cls.push("person-"+S.person);
+    scene.setAttribute("class", cls.join(" "));
+
+    // sky + darkness from brightness
+    var f = S.brightness/100;
+    $("skyTop").setAttribute("stop-color", mix([16,32,54],[86,164,224],f));
+    $("skyBot").setAttribute("stop-color", mix([30,54,78],[196,231,250],f));
+    $("sun").setAttribute("opacity", clamp((f-0.12)*1.6,0,1).toFixed(2));
+    $("stars").setAttribute("opacity", clamp(1-f*2.2,0,1).toFixed(2));
+    $("clouds").setAttribute("opacity", (0.25+f*0.6).toFixed(2));
+    $("rays").setAttribute("opacity", (clamp((f-0.35)*0.55,0,0.4)).toFixed(2));
+    var dark = (1-f)*0.58;
+    if (S.light) dark *= 0.32;
+    $("darkOverlay").setAttribute("opacity", dark.toFixed(2));
+
+    // captions
+    $("capPerson").textContent = S.person==="moving" ? "Moving" : (S.person==="still" ? "Sitting still" : "Absent");
+    $("capPir").textContent = S.pir ? "HIGH (motion)" : "LOW";
+    $("capDay").textContent = S.brightness+"%";
+    var draw = (S.light?S.lightW:0)+(S.fan?S.fanW:0);
+    $("capDraw").textContent = draw+" W";
+
+    // occupancy card
+    var sinceMotion = S.t - S.lastMotion;
+    $("occVal").textContent = S.occupied ? "Occupied" : "Empty";
+    if (S.pir){
+      $("occDetail").textContent = "PIR HIGH — motion now, timer held reset";
+      $("occBar").style.width = "100%";
+    } else if (S.occupied){
+      var remain = Math.max(0, S.timeout - sinceMotion);
+      $("occDetail").textContent = "PIR LOW — empty in "+remain.toFixed(0)+" s if no motion";
+      $("occBar").style.width = (remain/S.timeout*100).toFixed(1)+"%";
+    } else {
+      $("occDetail").textContent = "No motion for "+sinceMotion.toFixed(0)+" s (timeout "+S.timeout+" s)";
+      $("occBar").style.width = "0%";
+    }
+    $("cardOcc").className = "card "+(S.occupied ? (S.pir?"good":"warn") : "");
+
+    // brightness card
+    var adc = Math.round(S.brightness/100*4095);
+    $("brightVal").textContent = S.brightness+"%";
+    var bandNote = (S.brightness>=S.onAt && S.brightness<=S.offAt && S.hysteresis>0)
+      ? " · in hysteresis band, holding "+(S.dim?"dim":"bright")
+      : (S.dim ? " · Dim" : " · Bright enough");
+    $("brightDetail").textContent = "ADC ≈ "+adc+" / 4095"+bandNote;
+    $("cardBright").className = "card "+(S.dim?"warn":"good");
+
+    // light / fan cards
+    $("lightVal").textContent = S.light ? "ON" : "OFF";
+    $("lightDetail").textContent =
+      (S.lightMode==="auto" ? "Auto" : "Override "+S.lightMode.toUpperCase())+" · "+lightReason()+
+      (S.light ? " · "+S.lightW+" W" : "");
+    $("cardLight").className = "card "+(S.light?"warn":"");
+    $("fanVal").textContent = S.fan ? "ON" : "OFF";
+    $("fanDetail").textContent = S.temp.toFixed(1)+"°C vs "+S.fanTemp.toFixed(1)+"°C · "+
+      (S.fanMode==="auto" ? "Auto" : "Override "+S.fanMode.toUpperCase())+
+      (S.fan ? " · "+S.fanW+" W" : "");
+    $("cardFan").className = "card "+(S.fan?"good":"");
+
+    $("lightModeNote").textContent = S.lightMode==="auto" ? "Following Auto rules"
+      : "Forced "+S.lightMode.toUpperCase()+" — Auto would say "+(S.lightAuto?"ON":"OFF");
+    $("fanModeNote").textContent = S.fanMode==="auto" ? "Following Auto rules"
+      : "Forced "+S.fanMode.toUpperCase()+" — Auto would say "+(S.fanAuto?"ON":"OFF");
+
+    // energy
+    var saved = Math.max(0, S.baselineWh - S.energyWh);
+    $("energyUsed").innerHTML = fmtWh(S.energyWh);
+    $("energySaved").innerHTML = fmtWh(saved);
+    $("energyPct").textContent = S.baselineWh>0 ? Math.round(saved/S.baselineWh*100)+"%" : "0%";
+    $("energyCost").textContent = "Rs "+(saved/1000*S.tariff).toFixed(2);
+
+    // control value labels
+    $("brightnessVal").textContent = S.brightness+"%";
+    $("tempVal").textContent = S.temp.toFixed(1)+"°C";
+    $("thresholdVal").textContent = S.threshold+"%";
+    $("hysteresisVal").textContent = "±"+(S.hysteresis/2)+"%";
+    $("hystHint").textContent = "Light may turn ON below "+S.onAt.toFixed(0)+
+      "%, daylight counts as enough above "+S.offAt.toFixed(0)+
+      "%. In between, the previous state holds — no flicker.";
+    $("timeoutVal").textContent = S.timeout+" s";
+    $("fanTempVal").textContent = S.fanTemp.toFixed(1)+"°C";
+  }
+
+  /* ---------- chart ---------- */
+  var chart = $("chart"), ctx = chart.getContext("2d");
+  function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function drawChart(){
+    var dpr = window.devicePixelRatio || 1;
+    var w = chart.clientWidth, h = chart.clientHeight;
+    if (!w || !h) return;
+    if (chart.width !== w*dpr || chart.height !== h*dpr){ chart.width=w*dpr; chart.height=h*dpr; }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    var padL=34, padR=8, padT=10, padB=20;
+    var iw=w-padL-padR, ih=h-padT-padB;
+    var tEnd = Math.max(60, S.t), tStart = Math.max(0, tEnd-180);
+    function X(t){ return padL + (t-tStart)/(tEnd-tStart)*iw; }
+    function Y(v){ return padT + (1-v/100)*ih; }
+    var line=cssVar("--line"), muted=cssVar("--muted"), cyan=cssVar("--cyan"),
+        amber=cssVar("--amber"), green=cssVar("--green");
+
+    ctx.font = "10px 'IBM Plex Mono', monospace"; ctx.fillStyle = muted;
+    [0,25,50,75,100].forEach(function(v){
+      ctx.strokeStyle=line; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(padL,Y(v)); ctx.lineTo(padL+iw,Y(v)); ctx.stroke();
+      ctx.fillText(v+"%", 2, Y(v)+3);
+    });
+    // hysteresis band + threshold
+    ctx.fillStyle = amber; ctx.globalAlpha = 0.10;
+    ctx.fillRect(padL, Y(S.offAt), iw, Y(S.onAt)-Y(S.offAt));
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = muted; ctx.setLineDash([5,4]);
+    ctx.beginPath(); ctx.moveTo(padL,Y(S.threshold)); ctx.lineTo(padL+iw,Y(S.threshold)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    var pts = history.filter(function(p){ return p.t>=tStart-1; });
+    // occupied band (top) + light band (bottom)
+    pts.forEach(function(p,i){
+      var x0=X(p.t), x1= i+1<pts.length ? X(pts[i+1].t) : X(S.t);
+      if (x1<x0) x1=x0+1;
+      if (p.occupied){ ctx.fillStyle=green; ctx.globalAlpha=.35; ctx.fillRect(x0,padT,x1-x0,9); }
+      if (p.light){ ctx.fillStyle=amber; ctx.globalAlpha=.5; ctx.fillRect(x0,padT+ih-14,x1-x0,14); }
+    });
+    ctx.globalAlpha=1;
+    // brightness line
+    if (pts.length){
+      ctx.strokeStyle=cyan; ctx.lineWidth=2.2; ctx.lineJoin="round";
+      ctx.beginPath();
+      pts.forEach(function(p,i){ var x=X(p.t),y=Y(p.brightness); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+      ctx.lineTo(X(S.t), Y(S.brightness));
+      ctx.stroke();
+      ctx.fillStyle=cyan;
+      ctx.beginPath(); ctx.arc(X(S.t),Y(S.brightness),3.4,0,7); ctx.fill();
+    }
+    ctx.fillStyle=muted;
+    ctx.fillText(fmtClock(tStart), padL, h-5);
+    var lbl=fmtClock(tEnd);
+    ctx.fillText(lbl, padL+iw-ctx.measureText(lbl).width, h-5);
+  }
+
+  /* ---------- main loop ---------- */
+  function tick(now){
+    requestAnimationFrame(tick);
+    if (lastTick===null) lastTick=now;
+    var dtReal = Math.min(0.25,(now-lastTick)/1000);
+    lastTick = now;
+    if (!running) return;
+    var dt = dtReal * S.speed;
+    S.t += dt;
+    // energy integration using current outputs
+    S.energyWh   += ((S.light?S.lightW:0)+(S.fan?S.fanW:0)) * dt/3600;
+    S.baselineWh += (S.lightW+S.fanW) * dt/3600;
+    evaluate(true);
+    sampleAcc += dt;
+    if (sampleAcc >= 0.5){
+      sampleAcc = 0;
+      history.push({ t:S.t, brightness:S.brightness, temp:S.temp,
+                     occupied:S.occupied, light:S.light, fan:S.fan });
+      if (history.length > 4000) history.shift();
+    }
+    render();
+    drawChart();
+  }
+
+  /* ---------- controls wiring ---------- */
+  function segWire(attr, fn){
+    document.querySelectorAll("[data-"+attr+"]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        document.querySelectorAll("[data-"+attr+"]").forEach(function(b){
+          b.setAttribute("aria-pressed", b===btn ? "true":"false");
+        });
+        fn(btn.getAttribute("data-"+attr));
+      });
+    });
+  }
+  function setSeg(attr, value){
+    document.querySelectorAll("[data-"+attr+"]").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-"+attr)===String(value) ? "true":"false");
+    });
+  }
+  function clearPresets(){
+    document.querySelectorAll("[data-preset]").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+  }
+
+  segWire("speed", function(v){ S.speed = parseFloat(v); });
+  segWire("person", function(v){
+    var was = S.person; S.person = v; clearPresets();
+    if (v==="moving" && was!=="moving"){ S.lastMotion = S.t; }
+    if (v==="still") logEvent("motion","Person sat down and stopped moving — PIR now sees nothing; timeout is counting.");
+    if (v==="absent") logEvent("motion","Person left the room.");
+    evaluate(true); render();
+  });
+  segWire("light-mode", function(v){
+    S.lightMode = v; clearPresets();
+    logEvent("light", v==="auto" ? "Light override released — back to Auto." : "Manual override: light forced "+v.toUpperCase()+".");
+    evaluate(true); render();
+  });
+  segWire("fan-mode", function(v){
+    S.fanMode = v; clearPresets();
+    logEvent("fan", v==="auto" ? "Fan override released — back to Auto." : "Manual override: fan forced "+v.toUpperCase()+".");
+    evaluate(true); render();
+  });
+
+  function slider(id, fn){
+    $(id).addEventListener("input", function(e){ fn(parseFloat(e.target.value)); clearPresets(); evaluate(true); render(); drawChart(); });
+  }
+  slider("brightness", function(v){ S.brightness = v; });
+  slider("temp",       function(v){ S.temp = v; });
+  slider("threshold",  function(v){ S.threshold = v; });
+  slider("hysteresis", function(v){ S.hysteresis = v; });
+  slider("timeout",    function(v){ S.timeout = v; });
+  slider("fanTemp",    function(v){ S.fanTemp = v; });
+
+  [["lightW","lightW"],["fanW","fanW"],["tariff","tariff"]].forEach(function(pair){
+    $(pair[0]).addEventListener("input", function(e){
+      var v = parseFloat(e.target.value);
+      if (isFinite(v) && v>=0) S[pair[1]] = v;
+      render();
+    });
+  });
+
+  /* ---------- presets ---------- */
+  var PRESETS = {
+    emptyBright:{ label:"Scenario 1 · Empty bright room", person:"absent", brightness:82, temp:26,
+      note:"Empty and bright — nothing should switch on." },
+    enterDim:{ label:"Scenario 2 · Enter dim room", person:"moving", brightness:18, temp:29,
+      note:"Person entered a dim, warm room — light and fan should turn on." },
+    daylight:{ label:"Scenario 3 · Daylight sufficient", person:"moving", brightness:76, temp:26,
+      note:"Occupied, but daylight is enough — light stays off." },
+    sitsStill:{ label:"Scenario 4 · Person sits still", person:"still", brightness:20, temp:28.5, freshMotion:true,
+      note:"Person just sat down. PIR sees no movement — watch the timeout count down, then light and fan switch off (known PIR limitation)." },
+    leaves:{ label:"Scenario 5 · Person leaves", person:"absent", brightness:20, temp:29, freshMotion:true,
+      note:"Person just left a dim room. Outputs hold until the no-motion timeout expires, then switch off." }
+  };
+  function applyPreset(name){
+    var p = PRESETS[name]; if (!p) return;
+    S.person=p.person; S.brightness=p.brightness; S.temp=p.temp;
+    S.lightMode="auto"; S.fanMode="auto";
+    if (p.freshMotion || p.person==="moving") S.lastMotion = S.t;
+    if (p.person==="absent" && !p.freshMotion) S.lastMotion = S.t - S.timeout - 1;
+    S.dim = S.brightness < S.threshold;
+    syncInputs();
+    document.querySelectorAll("[data-preset]").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-preset")===name ? "true":"false");
+    });
+    logEvent("sys", p.label+" — "+p.note);
+    evaluate(true); render(); drawChart();
+  }
+  document.querySelectorAll("[data-preset]").forEach(function(btn){
+    btn.addEventListener("click", function(){ applyPreset(btn.getAttribute("data-preset")); });
+  });
+
+  function syncInputs(){
+    $("brightness").value=S.brightness; $("temp").value=S.temp;
+    $("threshold").value=S.threshold; $("hysteresis").value=S.hysteresis;
+    $("timeout").value=S.timeout; $("fanTemp").value=S.fanTemp;
+    $("lightW").value=S.lightW; $("fanW").value=S.fanW; $("tariff").value=S.tariff;
+    setSeg("person",S.person); setSeg("light-mode",S.lightMode);
+    setSeg("fan-mode",S.fanMode); setSeg("speed",S.speed);
+  }
+
+  /* ---------- pause / reset / csv ---------- */
+  $("pauseBtn").addEventListener("click", function(){
+    running = !running;
+    this.textContent = running ? "Pause" : "Resume";
+    logEvent("sys", running ? "Simulation resumed." : "Simulation paused.");
+  });
+  function reset(){
+    S = freshState(); history = []; sampleAcc = 0; prev = null;
+    logEl.innerHTML = "";
+    syncInputs();
+    document.querySelectorAll("[data-preset]").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-preset")==="enterDim" ? "true":"false");
+    });
+    evaluate(false);
+    logEvent("sys","Simulation reset — Scenario 2 loaded: person moving in a dim, warm room.");
+    logEvent("light","Light ON — "+lightReason()+".");
+    logEvent("fan","Fan ON — "+fanReason()+".");
+    render(); drawChart();
+  }
+  $("resetBtn").addEventListener("click", reset);
+
+  $("csvBtn").addEventListener("click", function(){
+    var rows = ["sim_time_s,brightness_pct,temp_c,occupied,light_on,fan_on"];
+    history.forEach(function(p){
+      rows.push([p.t.toFixed(1),p.brightness,p.temp.toFixed(1),
+                 p.occupied?1:0,p.light?1:0,p.fan?1:0].join(","));
+    });
+    var blob = new Blob([rows.join("\n")], {type:"text/csv"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "smart-room-simulation-history.csv";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  });
+
+  window.addEventListener("resize", drawChart);
+
+  /* ---------- start ---------- */
+  S = freshState();
+  syncInputs();
+  evaluate(false);
+  logEvent("sys","Simulator started (no hardware connected) — Scenario 2: person moving in a dim, warm room.");
+  logEvent("light","Light ON — "+lightReason()+".");
+  logEvent("fan","Fan ON — "+fanReason()+".");
+  history.push({ t:0, brightness:S.brightness, temp:S.temp, occupied:S.occupied, light:S.light, fan:S.fan });
+  render(); drawChart();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" role="img" aria-labelledby="title desc">
+<title id="title">Smart Room Energy Saver dashboard preview</title>
+<desc id="desc">ESP32 web dashboard showing occupied room, low brightness, light on, fan on, settings and events.</desc>
+<defs>
+<style>
+.bg{fill:#07111f}.panel{fill:#0d1d31;stroke:#1e3a56;stroke-width:2}.panel2{fill:#10263f;stroke:#1e3a56;stroke-width:2}
+.title{font:800 48px Arial,sans-serif;fill:#eef6ff}.sub{font:19px Arial,sans-serif;fill:#9db4cc}.label{font:700 14px Arial,sans-serif;letter-spacing:2px;fill:#9db4cc}
+.value{font:800 42px Arial,sans-serif;fill:#eef6ff}.small{font:17px Arial,sans-serif;fill:#9db4cc}.body{font:18px Arial,sans-serif;fill:#d8e7f7}
+.amber{fill:#ffc857}.teal{fill:#18c8b9}.btn{fill:#0a1a2c;stroke:#1e3a56;stroke-width:2}.primary{fill:#18c8b9}.btnText{font:700 16px Arial,sans-serif;fill:#eef6ff}.primaryText{font:700 16px Arial,sans-serif;fill:#04201d}
+.input{fill:#07111f;stroke:#1e3a56;stroke-width:2}.bar{fill:#07111f;stroke:#1e3a56;stroke-width:2}.fill{fill:#ffc857}
+</style>
+<linearGradient id="glow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12365d"/><stop offset="1" stop-color="#07111f"/></linearGradient>
+</defs>
+<rect width="1280" height="800" fill="url(#glow)"/>
+<text class="title" x="56" y="78">Smart Room Energy Saver</text>
+<text class="sub" x="56" y="112">Occupancy-aware lighting and fan control · ESP32 live dashboard</text>
+<rect class="panel" x="930" y="48" width="294" height="48" rx="24"/>
+<circle cx="962" cy="72" r="7" fill="#18c8b9"/><text class="body" x="982" y="79">Connected to Wi-Fi</text>
+
+<g>
+<rect class="panel2" x="56" y="150" width="272" height="190" rx="22"/>
+<text class="label" x="82" y="192">ROOM</text><text class="value teal" x="82" y="248">Occupied</text>
+<text class="small" x="82" y="286">Motion detected now</text><text class="small" x="82" y="314">PIR sensor active</text>
+
+<rect class="panel2" x="352" y="150" width="272" height="190" rx="22"/>
+<text class="label" x="378" y="192">BRIGHTNESS</text><text class="value" x="378" y="248">18%</text>
+<rect class="bar" x="378" y="272" width="220" height="14" rx="7"/><rect class="fill" x="378" y="272" width="40" height="14" rx="7"/>
+<text class="small" x="378" y="318">LDR ADC 864 · threshold 35%</text>
+
+<rect class="panel2" x="648" y="150" width="272" height="190" rx="22"/>
+<text class="label" x="674" y="192">LIGHT</text><text class="value amber" x="674" y="248">ON</text>
+<text class="small" x="674" y="282">Mode: auto · dim + occupied</text>
+<rect class="btn" x="674" y="298" width="62" height="34" rx="10"/><text class="btnText" x="705" y="321" text-anchor="middle">On</text>
+<rect class="btn" x="746" y="298" width="62" height="34" rx="10"/><text class="btnText" x="777" y="321" text-anchor="middle">Off</text>
+<rect class="primary" x="818" y="298" width="76" height="34" rx="10"/><text class="primaryText" x="856" y="321" text-anchor="middle">Auto</text>
+
+<rect class="panel2" x="944" y="150" width="280" height="190" rx="22"/>
+<text class="label" x="970" y="192">FAN</text><text class="value teal" x="970" y="248">ON</text>
+<text class="small" x="970" y="282">Mode: auto · 29.4 °C</text>
+<rect class="btn" x="970" y="298" width="62" height="34" rx="10"/><text class="btnText" x="1001" y="321" text-anchor="middle">On</text>
+<rect class="btn" x="1042" y="298" width="62" height="34" rx="10"/><text class="btnText" x="1073" y="321" text-anchor="middle">Off</text>
+<rect class="primary" x="1114" y="298" width="76" height="34" rx="10"/><text class="primaryText" x="1152" y="321" text-anchor="middle">Auto</text>
+</g>
+
+<rect class="panel" x="56" y="372" width="568" height="330" rx="22"/>
+<text class="body" font-weight="700" x="82" y="414">Settings</text>
+<g class="small">
+<text x="82" y="452">Brightness threshold (%)</text><rect class="input" x="82" y="464" width="240" height="44" rx="11"/><text class="body" x="98" y="493">35</text>
+<text x="346" y="452">Hysteresis (%)</text><rect class="input" x="346" y="464" width="252" height="44" rx="11"/><text class="body" x="362" y="493">5</text>
+<text x="82" y="540">No-motion timeout (sec)</text><rect class="input" x="82" y="552" width="240" height="44" rx="11"/><text class="body" x="98" y="581">120</text>
+<text x="346" y="540">Fan temperature (°C)</text><rect class="input" x="346" y="552" width="252" height="44" rx="11"/><text class="body" x="362" y="581">28</text>
+</g>
+<rect class="primary" x="82" y="624" width="516" height="48" rx="12"/><text class="primaryText" x="340" y="655" text-anchor="middle">Save settings</text>
+
+<rect class="panel" x="656" y="372" width="568" height="330" rx="22"/>
+<text class="body" font-weight="700" x="682" y="414">Recent events</text>
+<g class="body">
+<text class="small" x="682" y="458">04:12</text><text x="760" y="458">Fan turned ON</text>
+<text class="small" x="682" y="502">04:11</text><text x="760" y="502">Light turned ON</text>
+<text class="small" x="682" y="546">04:11</text><text x="760" y="546">Motion detected</text>
+<text class="small" x="682" y="590">03:58</text><text x="760" y="590">Settings updated from dashboard</text>
+<text class="small" x="682" y="634">03:42</text><text x="760" y="634">Connected to Wi-Fi</text>
+</g>
+<text class="small" x="56" y="748">Preview uses simulated values. The real dashboard is served directly by the ESP32.</text>
+</svg>

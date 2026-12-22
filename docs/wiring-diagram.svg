@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="780" viewBox="0 0 1280 780" role="img" aria-labelledby="title desc">
+  <title id="title">Smart Room Energy Saver wiring diagram</title>
+  <desc id="desc">ESP32 connected to PIR sensor, LDR divider, LED, optional DHT sensor and MOSFET fan driver.</desc>
+  <defs>
+    <style>
+      .bg{fill:#07111f}.panel{fill:#0d1d31;stroke:#1e3a56;stroke-width:2}.esp{fill:#10263f;stroke:#18c8b9;stroke-width:3}
+      .title{font:700 34px Arial,sans-serif;fill:#eef6ff}.subtitle{font:18px Arial,sans-serif;fill:#9db4cc}
+      .h{font:700 22px Arial,sans-serif;fill:#eef6ff}.t{font:17px Arial,sans-serif;fill:#d8e7f7}.s{font:15px Arial,sans-serif;fill:#9db4cc}
+      .wire{stroke:#18c8b9;stroke-width:3;fill:none}.power{stroke:#ffc857;stroke-width:3;fill:none}.ground{stroke:#8fb3d9;stroke-width:3;fill:none}
+      .warn{fill:#2a1c07;stroke:#ffc857;stroke-width:2}.warnText{font:700 18px Arial,sans-serif;fill:#ffc857}
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#18c8b9"/></marker>
+  </defs>
+  <rect class="bg" width="1280" height="780"/>
+  <text class="title" x="48" y="58">Smart Room Energy Saver — Wiring</text>
+  <text class="subtitle" x="48" y="88">Low-voltage ESP32 prototype · PIR occupancy · LDR daylight sensing · LED + optional fan</text>
+
+  <!-- ESP32 -->
+  <rect class="esp" x="500" y="170" width="280" height="430" rx="24"/>
+  <text class="h" x="640" y="220" text-anchor="middle">ESP32</text>
+  <text class="s" x="640" y="248" text-anchor="middle">Wi-Fi dashboard + control logic</text>
+  <text class="t" x="535" y="305">GPIO27  ← PIR OUT</text>
+  <text class="t" x="535" y="355">GPIO34  ← LDR divider</text>
+  <text class="t" x="535" y="405">GPIO26  → LED</text>
+  <text class="t" x="535" y="455">GPIO25  → Fan driver</text>
+  <text class="t" x="535" y="505">GPIO4   ← DHT data</text>
+  <text class="t" x="535" y="555">3.3V / 5V / GND</text>
+
+  <!-- PIR -->
+  <rect class="panel" x="70" y="170" width="300" height="130" rx="18"/>
+  <text class="h" x="95" y="212">PIR Motion Sensor</text>
+  <text class="t" x="95" y="244">VCC → 5V/VIN · GND → GND</text>
+  <text class="t" x="95" y="272">OUT → GPIO27</text>
+  <path class="wire" d="M370 235 H500" marker-end="url(#arrow)"/>
+
+  <!-- LDR -->
+  <rect class="panel" x="70" y="340" width="300" height="150" rx="18"/>
+  <text class="h" x="95" y="382">LDR Divider</text>
+  <text class="t" x="95" y="414">3.3V → LDR → node → 10kΩ → GND</text>
+  <text class="t" x="95" y="444">Node → GPIO34 (ADC1)</text>
+  <path class="wire" d="M370 415 H500" marker-end="url(#arrow)"/>
+
+  <!-- DHT -->
+  <rect class="panel" x="70" y="530" width="300" height="130" rx="18"/>
+  <text class="h" x="95" y="572">DHT Sensor (optional)</text>
+  <text class="t" x="95" y="604">VCC → 3.3V · GND → GND</text>
+  <text class="t" x="95" y="632">DATA → GPIO4 + 10kΩ pull-up</text>
+  <path class="wire" d="M370 595 H470 V505 H500" marker-end="url(#arrow)"/>
+
+  <!-- LED -->
+  <rect class="panel" x="910" y="170" width="300" height="140" rx="18"/>
+  <text class="h" x="935" y="212">LED Light</text>
+  <text class="t" x="935" y="244">GPIO26 → 220Ω → LED anode</text>
+  <text class="t" x="935" y="272">LED cathode → GND</text>
+  <path class="wire" d="M780 405 H850 V240 H910" marker-end="url(#arrow)"/>
+
+  <!-- Fan -->
+  <rect class="panel" x="910" y="350" width="300" height="210" rx="18"/>
+  <text class="h" x="935" y="392">5V Fan + Driver</text>
+  <text class="t" x="935" y="424">GPIO25 → 100Ω → MOSFET gate</text>
+  <text class="t" x="935" y="452">Gate → 10kΩ → GND</text>
+  <text class="t" x="935" y="480">5V → Fan (+) · Fan (-) → Drain</text>
+  <text class="t" x="935" y="508">Source → GND · common ground</text>
+  <text class="t" x="935" y="536">1N4007 across fan</text>
+  <path class="wire" d="M780 455 H910" marker-end="url(#arrow)"/>
+
+  <!-- Power -->
+  <rect class="panel" x="910" y="600" width="300" height="90" rx="18"/>
+  <text class="h" x="935" y="638">Power</text>
+  <text class="t" x="935" y="666">USB 5V for ESP32 · regulated 5V for fan</text>
+  <path class="power" d="M910 645 H820 V575 H780"/>
+
+  <rect class="warn" x="70" y="690" width="1140" height="52" rx="14"/>
+  <text class="warnText" x="640" y="723" text-anchor="middle">LOW VOLTAGE ONLY — do not connect household mains to this prototype</text>
+</svg>

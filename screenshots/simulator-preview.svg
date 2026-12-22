@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" role="img" aria-labelledby="title desc">
+<title id="title">Smart Room Energy Saver simulator preview</title>
+<desc id="desc">Interactive room simulator with occupied dim room, light on, fan on, scenario controls and history.</desc>
+<defs>
+<style>
+.bg{fill:#07111f}.panel{fill:#0d1d31;stroke:#1e3a56;stroke-width:2}.room{fill:#0a1728;stroke:#1e3a56;stroke-width:2}
+.title{font:800 46px Arial,sans-serif;fill:#eef6ff}.sub{font:19px Arial,sans-serif;fill:#9db4cc}.h{font:700 22px Arial,sans-serif;fill:#eef6ff}
+.body{font:18px Arial,sans-serif;fill:#d8e7f7}.small{font:16px Arial,sans-serif;fill:#9db4cc}.label{font:700 13px Arial,sans-serif;letter-spacing:2px;fill:#9db4cc}
+.value{font:800 34px Arial,sans-serif;fill:#eef6ff}.amber{fill:#ffc857}.teal{fill:#18c8b9}.btn{fill:#0a1a2c;stroke:#1e3a56;stroke-width:2}.primary{fill:#18c8b9}
+.btnText{font:700 15px Arial,sans-serif;fill:#eef6ff}.primaryText{font:700 15px Arial,sans-serif;fill:#04201d}.input{fill:#07111f;stroke:#1e3a56;stroke-width:2}
+</style>
+<radialGradient id="lampGlow" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="#ffc857" stop-opacity=".75"/><stop offset="1" stop-color="#ffc857" stop-opacity="0"/></radialGradient>
+<linearGradient id="window" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d7f9e"/><stop offset="1" stop-color="#294766"/></linearGradient>
+</defs>
+<rect class="bg" width="1280" height="800"/>
+<text class="title" x="56" y="76">Smart Room Simulator</text>
+<text class="sub" x="56" y="110">Test occupancy, daylight, temperature and control rules without hardware</text>
+
+<rect class="panel" x="56" y="142" width="720" height="500" rx="24"/>
+<text class="h" x="82" y="184">Room simulation</text>
+<rect class="room" x="82" y="206" width="668" height="360" rx="18"/>
+<ellipse cx="416" cy="300" rx="240" ry="190" fill="url(#lampGlow)"/>
+<rect x="590" y="238" width="126" height="168" rx="8" fill="url(#window)" stroke="#294766" stroke-width="8"/>
+<path d="M653 238V406M590 322H716" stroke="#294766" stroke-width="7"/>
+<polygon points="376,226 456,226 486,272 346,272" fill="#ffc857"/>
+<circle cx="416" cy="282" r="18" fill="#fff3b0"/>
+<circle cx="150" cy="278" r="48" fill="none" stroke="#294766" stroke-width="4"/>
+<g fill="#9db4cc"><ellipse cx="150" cy="248" rx="13" ry="28"/><ellipse cx="180" cy="278" rx="28" ry="13"/><ellipse cx="150" cy="308" rx="13" ry="28"/><ellipse cx="120" cy="278" rx="28" ry="13"/></g>
+<circle cx="238" cy="386" r="24" fill="#f2c6a0"/>
+<rect x="205" y="414" width="66" height="96" rx="30" fill="#18c8b9"/>
+<rect x="82" y="506" width="668" height="60" fill="#132a45"/>
+<rect x="104" y="520" width="168" height="34" rx="17" fill="#07111f" stroke="#1e3a56"/><text class="body" x="188" y="543" text-anchor="middle">Occupied room</text>
+<rect x="520" y="520" width="208" height="34" rx="17" fill="#07111f" stroke="#1e3a56"/><text class="body" x="624" y="543" text-anchor="middle">Light ON · Fan ON</text>
+
+<g>
+<text class="label" x="82" y="604">OCCUPANCY</text><text class="value teal" x="82" y="640">Occupied</text>
+<text class="label" x="278" y="604">BRIGHTNESS</text><text class="value" x="278" y="640">18%</text>
+<text class="label" x="438" y="604">LIGHT</text><text class="value amber" x="438" y="640">ON</text>
+<text class="label" x="568" y="604">FAN</text><text class="value teal" x="568" y="640">ON</text>
+</g>
+
+<rect class="panel" x="808" y="142" width="416" height="500" rx="24"/>
+<text class="h" x="834" y="184">Scenario presets</text>
+<g>
+<rect class="btn" x="834" y="206" width="168" height="42" rx="12"/><text class="btnText" x="918" y="233" text-anchor="middle">Empty + bright</text>
+<rect class="primary" x="1014" y="206" width="184" height="42" rx="12"/><text class="primaryText" x="1106" y="233" text-anchor="middle">Enter dim room</text>
+<rect class="btn" x="834" y="260" width="196" height="42" rx="12"/><text class="btnText" x="932" y="287" text-anchor="middle">Daylight sufficient</text>
+<rect class="btn" x="1042" y="260" width="156" height="42" rx="12"/><text class="btnText" x="1120" y="287" text-anchor="middle">Person sits still</text>
+</g>
+<text class="h" x="834" y="348">Controls</text>
+<text class="small" x="834" y="386">Ambient brightness · 18%</text>
+<rect class="input" x="834" y="398" width="364" height="12" rx="6"/><rect x="834" y="398" width="66" height="12" rx="6" fill="#18c8b9"/><circle cx="900" cy="404" r="11" fill="#eef6ff"/>
+<text class="small" x="834" y="448">Temperature · 29°C</text>
+<rect class="input" x="834" y="460" width="364" height="12" rx="6"/><rect x="834" y="460" width="182" height="12" rx="6" fill="#18c8b9"/><circle cx="1016" cy="466" r="11" fill="#eef6ff"/>
+<g class="small">
+<text x="834" y="514">Threshold</text><rect class="input" x="834" y="526" width="172" height="42" rx="11"/><text class="body" x="850" y="554">35%</text>
+<text x="1026" y="514">Timeout</text><rect class="input" x="1026" y="526" width="172" height="42" rx="11"/><text class="body" x="1042" y="554">20 sec</text>
+</g>
+<rect class="primary" x="834" y="592" width="364" height="44" rx="12"/><text class="primaryText" x="1016" y="620" text-anchor="middle">Reset simulation</text>
+
+<text class="small" x="56" y="700">Simulator preview with simulated values. Hardware results must be measured separately.</text>
+<path d="M56 742 H1224" stroke="#1e3a56" stroke-width="2"/>
+<path d="M56 742 C220 742 300 706 430 718 S760 742 900 714 S1120 706 1224 720" fill="none" stroke="#ffc857" stroke-width="4"/>
+<path d="M56 758 H520 V724 H1224" fill="none" stroke="#18c8b9" stroke-width="4"/>
+</svg>
