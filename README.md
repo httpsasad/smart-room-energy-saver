@@ -6,23 +6,22 @@ An occupancy-aware IoT prototype that switches a low-voltage LED light on only w
 
 ## Screenshots
 
-### ESP32 live dashboard
+> Captured from the interactive simulator and the mobile web app in demo mode. All sensor values are simulated — no ESP32 hardware was connected.
 
-![Smart Room Energy Saver dashboard preview](screenshots/dashboard-preview.svg)
+![Simulator dashboard with simulated occupancy, brightness, light and fan status](screenshots/simulator-dashboard.png)
+*Dashboard simulator (simulated sensor values, no hardware connected).*
 
-### Interactive simulator
+![Simulator scenarios, environment controls, ESP32 settings and estimated energy](screenshots/simulator-controls-settings.png)
+*Simulator controls and settings with simulated values.*
 
-![Smart Room Energy Saver simulator preview](screenshots/simulator-preview.svg)
+![Simulator history chart and event log over simulated time](screenshots/simulator-history-event-log.png)
+*Simulated history and controller event log.*
 
-### Mobile app
+![Mobile web app in demo mode with simulated room values](screenshots/mobile-web-app-demo.png)
+*Mobile web app, demo mode — simulated values, no hardware connected.*
 
-![Smart Room Energy Saver mobile app preview](screenshots/mobile-app-preview.svg)
-
-### Wiring diagram
-
-![Smart Room Energy Saver wiring diagram](screenshots/wiring-diagram.svg)
-
-The dashboard and simulator previews use simulated values. Hardware results should be measured and reported separately.
+![Wiring diagram](screenshots/wiring-diagram.svg)
+*Wiring diagram for the physical ESP32 build.*
 
 ## What is included
 
